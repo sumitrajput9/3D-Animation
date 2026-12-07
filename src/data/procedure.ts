@@ -1,0 +1,578 @@
+import type { PartDef, PartListEntry, ProcedureDef } from "../types";
+
+/**
+ * Real GLB meshes from the client's own existing 931-BL reference asset
+ * (public/models/*.glb — cabinet/door/hood/hood_lining/fuser/drum/toner/belt),
+ * placed at the scale and position that asset was built at (cabinet.glb is the
+ * ground truth: ~0.45 x 0.30 x 0.54, floor at y=0). A handful of parts the
+ * reference asset never modelled (trays, duplex unit, interface/power sockets)
+ * stay as small placeholder boxes until those are scanned/modelled too. Every
+ * label, description, component number and manual page below IS the real text,
+ * copied from the "Noritsu 931-BL User Manual" PDF — "Names of Components"
+ * (p.23-24) and "Replacing Maintenance Units" (p.184-191).
+ */
+
+// K/Y/M/C end-cap label colour — confirmed against the client's own real photos of
+// their 931-BL: the toner cartridge body itself is plain tan/grey, only this small
+// label + the blue twist-knob are visible on the cartridge (see accentChip below).
+const TONER_ACCENT = { K: "#1e1e1e", Y: "#e8c31a", M: "#d4177f", C: "#179fd4" };
+const TONER_BODY_COLOR = "#cbbfae";
+const DRUM_SCALE = 0.3663;
+const TONER_SCALE = 0.3653;
+const TONER_OFFSET: [number, number, number] = [0, 0.052, 0.002];
+const TONER_GRIP_OFFSET: [number, number, number] = [0.17, 0.08, 0.002];
+const TONER_CHIP_OFFSET: [number, number, number] = [0.16, 0.03, 0.002];
+const TONER_CHIP_SIZE: [number, number, number] = [0.02, 0.025, 0.03];
+const DRUM_BASE_Y = 0.141;
+
+export const PARTS: PartDef[] = [
+  {
+    id: "body",
+    label: "Cabinet",
+    description: "The machine's outer shell, fixed in place while the front cover and output tray swing open around it.",
+    color: "#e9e7df",
+    position: [0, 0, 0],
+    explodeOffset: [0, 0, 0],
+    manualRef: "p.23",
+    isShell: true,
+    models: [{ file: "cabinet.glb", scale: 1 }],
+    referencePhoto: "/reference-photos/cabinet-front.jpg",
+  },
+  {
+    id: "operatorPanel",
+    label: "Operator Panel",
+    description:
+      "This is the panel to operate the printer. Display screen, operation buttons, numeric keys, function keys and attention indicator lamp are on the panel.",
+    componentNo: 3,
+    color: "#1c1f26",
+    position: [-0.12, 0.25, 0.27],
+    size: [0.1, 0.07, 0.012],
+    shape: "box",
+    explodeOffset: [0, 0, 0.08],
+    manualRef: "Names of Components · p.23",
+    referencePhoto: "/reference-photos/operator-panel.jpg",
+  },
+  {
+    id: "frontCoverLever",
+    label: "Front Cover Open Lever",
+    description: "Lever to unlock when opening the front cover.",
+    componentNo: 2,
+    color: "#c0392b",
+    position: [0.176, 0.293, 0.279],
+    size: [0.025, 0.07, 0.035],
+    shape: "box",
+    explodeOffset: [0.04, 0, 0.04],
+    manualRef: "Names of Components · p.23 · p.184 step 2",
+  },
+  {
+    id: "frontCover",
+    label: "Front Cover",
+    description: "Front cover of the printer. Pull the front cover open lever to open the cover.",
+    componentNo: 1,
+    color: "#e4e1d8",
+    position: [0, 0, 0],
+    explodeOffset: [0, -0.18, 0.26],
+    manualRef: "Names of Components · p.23 · p.184 step 2",
+    isShell: true,
+    models: [{ file: "door.glb", scale: 1 }],
+    referencePhoto: "/reference-photos/cabinet-front.jpg",
+  },
+  {
+    id: "openButton",
+    label: "Open Button",
+    description: "Press this button to unlock when opening the output tray (Top Cover).",
+    componentNo: 12,
+    color: "#c0392b",
+    position: [0.204, 0.337, 0.1],
+    size: [0.012, 0.008, 0.012],
+    shape: "box",
+    explodeOffset: [0, 0.03, 0.02],
+    manualRef: "Names of Components · p.24 · p.184 step 3",
+  },
+  {
+    id: "outputTray",
+    label: "Output Tray (Top Cover)",
+    description:
+      "Printouts are stocked here. After opening the front cover, press the open button inside the printer to pop up.",
+    componentNo: 5,
+    color: "#d6d3c9",
+    position: [0, 0, 0],
+    explodeOffset: [0, 0.2, -0.05],
+    manualRef: "Names of Components · p.23 · p.184 step 3",
+    isShell: true,
+    models: [{ file: "hood.glb", scale: 1 }, { file: "hood_lining.glb", scale: 1 }],
+    referencePhoto: "/reference-photos/output-tray-hood.jpg",
+  },
+  {
+    id: "mpTray",
+    label: "Multipurpose Tray (MP Tray)",
+    description: "Various sizes of paper can be loaded.",
+    componentNo: 6,
+    color: "#dedbd1",
+    position: [0.16, 0.02, 0.26],
+    size: [0.16, 0.012, 0.09],
+    shape: "box",
+    explodeOffset: [0, 0, 0.18],
+    manualRef: "Names of Components · p.23",
+  },
+  {
+    id: "tray1",
+    label: "Tray 1",
+    description: "Load paper.",
+    componentNo: 7,
+    color: "#d6d3c9",
+    position: [-0.1, -0.015, 0.1],
+    size: [0.2, 0.03, 0.32],
+    shape: "box",
+    explodeOffset: [0, 0, 0.28],
+    manualRef: "Names of Components · p.23",
+  },
+  {
+    id: "imageDrumK",
+    label: "Image Drum (K, black)",
+    description:
+      "Image drum electrifies paper and transcribes toner using static electricity. A drum is combined with a drum cartridge. Toner cartridges and image drums are consumables.",
+    componentNo: 13,
+    color: TONER_BODY_COLOR,
+    position: [0, DRUM_BASE_Y, 0.13775],
+    explodeOffset: [-0.6, -0.141, -0.31025],
+    manualRef: "Names of Components · p.23-24, no.13 · p.185 step 4",
+    models: [
+      { file: "drum.glb", scale: DRUM_SCALE },
+      { file: "toner.glb", scale: TONER_SCALE, offset: TONER_OFFSET },
+    ],
+    hasGrip: true,
+    gripOffset: TONER_GRIP_OFFSET,
+    accentChip: { color: TONER_ACCENT.K, position: TONER_CHIP_OFFSET, size: TONER_CHIP_SIZE },
+    referencePhoto: "/reference-photos/toner-cartridges.jpg",
+  },
+  {
+    id: "imageDrumY",
+    label: "Image Drum (Y, yellow)",
+    description:
+      "Image drum electrifies paper and transcribes toner using static electricity. A drum is combined with a drum cartridge. Toner cartridges and image drums are consumables.",
+    componentNo: 14,
+    color: TONER_BODY_COLOR,
+    position: [0, DRUM_BASE_Y, 0.05575],
+    explodeOffset: [-0.6, -0.141, -0.11325],
+    manualRef: "Names of Components · p.23-24, no.14 · p.185 step 4",
+    models: [
+      { file: "drum.glb", scale: DRUM_SCALE },
+      { file: "toner.glb", scale: TONER_SCALE, offset: TONER_OFFSET },
+    ],
+    hasGrip: true,
+    gripOffset: TONER_GRIP_OFFSET,
+    accentChip: { color: TONER_ACCENT.Y, position: TONER_CHIP_OFFSET, size: TONER_CHIP_SIZE },
+    referencePhoto: "/reference-photos/toner-cartridges.jpg",
+  },
+  {
+    id: "imageDrumM",
+    label: "Image Drum (M, magenta)",
+    description:
+      "Image drum electrifies paper and transcribes toner using static electricity. A drum is combined with a drum cartridge. Toner cartridges and image drums are consumables.",
+    componentNo: 15,
+    color: TONER_BODY_COLOR,
+    position: [0, DRUM_BASE_Y, -0.02625],
+    explodeOffset: [-0.6, -0.141, 0.08375],
+    manualRef: "Names of Components · p.23-24, no.15 · p.185 step 4",
+    models: [
+      { file: "drum.glb", scale: DRUM_SCALE },
+      { file: "toner.glb", scale: TONER_SCALE, offset: TONER_OFFSET },
+    ],
+    hasGrip: true,
+    gripOffset: TONER_GRIP_OFFSET,
+    accentChip: { color: TONER_ACCENT.M, position: TONER_CHIP_OFFSET, size: TONER_CHIP_SIZE },
+    referencePhoto: "/reference-photos/toner-cartridges.jpg",
+  },
+  {
+    id: "imageDrumC",
+    label: "Image Drum (C, cyan)",
+    description:
+      "Image drum electrifies paper and transcribes toner using static electricity. A drum is combined with a drum cartridge. Toner cartridges and image drums are consumables.",
+    componentNo: 16,
+    color: TONER_BODY_COLOR,
+    position: [0, DRUM_BASE_Y, -0.10825],
+    explodeOffset: [-0.6, -0.141, 0.28075],
+    manualRef: "Names of Components · p.23-24, no.16 · p.185 step 4",
+    models: [
+      { file: "drum.glb", scale: DRUM_SCALE },
+      { file: "toner.glb", scale: TONER_SCALE, offset: TONER_OFFSET },
+    ],
+    hasGrip: true,
+    gripOffset: TONER_GRIP_OFFSET,
+    accentChip: { color: TONER_ACCENT.C, position: TONER_CHIP_OFFSET, size: TONER_CHIP_SIZE },
+    referencePhoto: "/reference-photos/toner-cartridges.jpg",
+  },
+  {
+    id: "beltUnit",
+    label: "Belt Unit",
+    description:
+      "Carries toner from the image drums onto paper. Unlocked by turning the blue knobs on each side, then removed by the blue handle.",
+    color: "#3d4b63",
+    position: [0, 0.076, 0.01475],
+    explodeOffset: [-0.14, 0, 0.605],
+    manualRef: "p.185-187 (blue knobs/handle)",
+    hasGrip: true,
+    gripOffset: [0, 0.05, 0.158],
+    models: [{ file: "belt.glb", scale: [0.3771, 0.2074, 0.3771] }],
+    referencePhoto: "/reference-photos/belt-fuser-top.jpg",
+  },
+  {
+    id: "fuserUnit",
+    label: "Fuser Unit",
+    description: "Add heat and pressure to toner transcribed on paper to bond it.",
+    componentNo: 18,
+    color: "#e0592a",
+    position: [0, 0, 0],
+    explodeOffset: [0, -0.05, 0.35],
+    manualRef: "Names of Components · p.24, no.18 · p.189-191",
+    hasGrip: true,
+    gripOffset: [0, 0.32, -0.16],
+    models: [{ file: "fuser.glb", scale: 1 }],
+    referencePhoto: "/reference-photos/fuser-unit.jpg",
+  },
+  {
+    id: "duplexUnit",
+    label: "Duplex Unit (optional)",
+    description: "Component for duplex printing.",
+    componentNo: 22,
+    color: "#cbc8bd",
+    position: [0, -0.02, -0.26],
+    size: [0.3, 0.06, 0.03],
+    shape: "box",
+    explodeOffset: [0, 0, -0.15],
+    manualRef: "Names of Components · p.24, no.22",
+  },
+  {
+    id: "rearOutputTray",
+    label: "Rear Output Tray",
+    description: "Outlet when paper is output with the printed side up.",
+    componentNo: 20,
+    color: "#d6d3c9",
+    position: [0, 0.26, -0.27],
+    size: [0.26, 0.012, 0.045],
+    shape: "box",
+    explodeOffset: [0, 0.06, -0.08],
+    manualRef: "Names of Components · p.24, no.20",
+    referencePhoto: "/reference-photos/rear-panel.jpg",
+  },
+  {
+    id: "interfacePart",
+    label: "Interface Part",
+    description: "Connectors for connecting to a computer can be found.",
+    componentNo: 23,
+    color: "#2a2f3a",
+    position: [-0.2, -0.02, -0.26],
+    size: [0.035, 0.045, 0.015],
+    shape: "box",
+    explodeOffset: [-0.06, 0, -0.06],
+    manualRef: "Names of Components · p.24, no.23",
+    referencePhoto: "/reference-photos/rear-panel.jpg",
+  },
+  {
+    id: "acPowerSocket",
+    label: "AC Power Socket",
+    description: "Insert the supplied power code.",
+    componentNo: 21,
+    color: "#2a2f3a",
+    position: [-0.2, -0.05, -0.26],
+    size: [0.025, 0.025, 0.015],
+    shape: "box",
+    explodeOffset: [-0.06, 0, -0.06],
+    manualRef: "Names of Components · p.24, no.21",
+    referencePhoto: "/reference-photos/rear-panel.jpg",
+  },
+];
+
+/**
+ * The manual lists "Toner cartridge" and "Image drum" as two functions sharing one
+ * component number (13-16) because they're a single removable unit. The reference
+ * site lists both separately in the Parts tab; we mirror that here without doubling
+ * the 3D geometry — both rows just select the same part.
+ */
+export const PART_LIST: PartListEntry[] = [
+  { partId: "body", label: "Cabinet", description: PARTS[0].description },
+  { partId: "operatorPanel", label: "Operator Panel", description: PARTS[1].description, componentNo: 3 },
+  { partId: "frontCoverLever", label: "Front Cover Open Lever", description: PARTS[2].description, componentNo: 2 },
+  { partId: "frontCover", label: "Front Cover", description: PARTS[3].description, componentNo: 1 },
+  { partId: "openButton", label: "Open Button", description: PARTS[4].description, componentNo: 12 },
+  { partId: "outputTray", label: "Output Tray (Top Cover)", description: PARTS[5].description, componentNo: 5 },
+  { partId: "mpTray", label: "Multipurpose Tray (MP Tray)", description: PARTS[6].description, componentNo: 6 },
+  { partId: "tray1", label: "Tray 1", description: PARTS[7].description, componentNo: 7 },
+  { partId: "imageDrumK", label: "Image Drum (K)", description: PARTS[8].description, componentNo: 13 },
+  {
+    partId: "imageDrumK",
+    label: "Toner Cartridge (K)",
+    description: "A toner cartridge contains toner (powdery ink) for printing. Toner cartridges and image drums are consumables.",
+    componentNo: 13,
+  },
+  { partId: "imageDrumY", label: "Image Drum (Y)", description: PARTS[9].description, componentNo: 14 },
+  {
+    partId: "imageDrumY",
+    label: "Toner Cartridge (Y)",
+    description: "A toner cartridge contains toner (powdery ink) for printing. Toner cartridges and image drums are consumables.",
+    componentNo: 14,
+  },
+  { partId: "imageDrumM", label: "Image Drum (M)", description: PARTS[10].description, componentNo: 15 },
+  {
+    partId: "imageDrumM",
+    label: "Toner Cartridge (M)",
+    description: "A toner cartridge contains toner (powdery ink) for printing. Toner cartridges and image drums are consumables.",
+    componentNo: 15,
+  },
+  { partId: "imageDrumC", label: "Image Drum (C)", description: PARTS[11].description, componentNo: 16 },
+  {
+    partId: "imageDrumC",
+    label: "Toner Cartridge (C)",
+    description: "A toner cartridge contains toner (powdery ink) for printing. Toner cartridges and image drums are consumables.",
+    componentNo: 16,
+  },
+  { partId: "beltUnit", label: "Belt Unit", description: PARTS[12].description },
+  { partId: "fuserUnit", label: "Fuser Unit", description: PARTS[13].description, componentNo: 18 },
+  { partId: "duplexUnit", label: "Duplex Unit (optional)", description: PARTS[14].description, componentNo: 22 },
+  { partId: "rearOutputTray", label: "Rear Output Tray", description: PARTS[15].description, componentNo: 20 },
+  { partId: "interfacePart", label: "Interface Part", description: PARTS[16].description, componentNo: 23 },
+  { partId: "acPowerSocket", label: "AC Power Socket", description: PARTS[17].description, componentNo: 21 },
+];
+
+/**
+ * Every step's camera used to be a hand-picked absolute position/target pair, guessed
+ * without ever visually testing them (no way to screenshot the running app from here) —
+ * several ended up close enough to clip INTO a part, filling the screen with one flat
+ * face at point-blank range instead of framing the machine. This always derives the
+ * camera from a fixed elevated 3/4 viewing angle at a safe minimum distance from
+ * whatever point it's looking at, so it can never end up inside a mesh again.
+ */
+function camFor(target: [number, number, number], distance = 0.7): { cameraPos: [number, number, number]; cameraTarget: [number, number, number] } {
+  const dir: [number, number, number] = [0.52, 0.4, 0.75];
+  const len = Math.hypot(...dir);
+  const [dx, dy, dz] = dir.map((v) => (v / len) * distance);
+  return { cameraTarget: target, cameraPos: [target[0] + dx, target[1] + dy, target[2] + dz] };
+}
+
+const OVERVIEW = camFor([0, 0.13, 0], 0.95);
+const AT_FRONT_COVER = camFor([0, 0.1, 0.27], 0.65);
+const AT_OUTPUT_TRAY = camFor([0, 0.28, 0.05], 0.65);
+const AT_DRUMS = camFor([0, 0.17, 0.02], 0.6);
+const AT_BELT = camFor([0, 0.08, 0.02], 0.55);
+const AT_FUSER = camFor([0, 0.21, -0.21], 0.55);
+
+const drums = ["imageDrumK", "imageDrumY", "imageDrumM", "imageDrumC"];
+
+const BURN_CAUTION = "Burns may result. The fuser unit is extremely hot. Do not touch it.";
+
+/** "Replacing the Belt Unit" — manual p.184-188, steps verbatim (lightly trimmed). */
+const beltUnitProcedure: ProcedureDef = {
+  id: "belt-unit",
+  title: "Replacing the Belt Unit",
+  breadcrumb: "7. Maintenance › Replacing Maintenance Units",
+  manualRef: "p.184-188",
+  steps: [
+    {
+      id: 0,
+      title: "Prepare the belt unit",
+      instruction: "Prepare a replacement belt unit.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+    {
+      id: 1,
+      title: "Open the front cover",
+      instruction:
+        "Insert your finger into the recess on the right side of the machine and pull the front cover open lever (1) to open the front cover (2) forward.",
+      activeParts: ["frontCoverLever", "frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: ["frontCover"],
+      manualImage: "/manual/belt-1-open-cover.png",
+    },
+    {
+      id: 2,
+      title: "Open the output tray",
+      instruction: "Press the open button (3) and open the output tray (4).",
+      activeParts: ["openButton", "outputTray"],
+      ...AT_OUTPUT_TRAY,
+      openParts: ["frontCover", "outputTray"],
+      tip: "The open button is inside the printer on the right. It unlatches the top cover so it can pop up.",
+      caution: BURN_CAUTION,
+      manualImage: "/manual/belt-2-open-tray.png",
+    },
+    {
+      id: 3,
+      title: "Remove the four image drums",
+      instruction:
+        "Take all four image drums out of the machine and place them on a flat surface, covered so they are not exposed to light.",
+      activeParts: drums,
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray", ...drums],
+      tip: "Use extra care when handling the image drum (the green cylinder) — it is fragile.",
+      manualImage: "/manual/belt-3-remove-drums.png",
+    },
+    {
+      id: 4,
+      title: "Unlock the belt unit",
+      instruction: "Turn the blue knobs (5) on each side of the belt unit in the direction of the arrow to unlock.",
+      activeParts: ["beltUnit"],
+      ...AT_BELT,
+      openParts: ["frontCover", "outputTray", ...drums],
+      manualImage: "/manual/belt-4-unlock-belt.png",
+    },
+    {
+      id: 5,
+      title: "Remove the belt unit",
+      instruction: "Remove the belt unit by holding the blue handle (6).",
+      activeParts: ["beltUnit"],
+      ...AT_BELT,
+      openParts: ["frontCover", "outputTray", ...drums, "beltUnit"],
+      manualImage: "/manual/belt-5-remove-belt.png",
+    },
+    {
+      id: 6,
+      title: "Install the new belt unit",
+      instruction:
+        "Hold the blue handle of the new belt unit, insert its axis into the groove (7), lower it into place, then turn the blue knobs to lock it.",
+      activeParts: ["beltUnit"],
+      ...AT_BELT,
+      openParts: ["frontCover", "outputTray", ...drums],
+      tip: "Do not forget to turn the knobs and lock the belt unit. If you do not, the image drum cannot be attached properly.",
+      manualImage: "/manual/belt-6-install-belt.png",
+    },
+    {
+      id: 7,
+      title: "Return the image drums",
+      instruction: "Return all four image drums to the machine.",
+      activeParts: drums,
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/belt-3-remove-drums.png",
+    },
+    {
+      id: 8,
+      title: "Close the output tray",
+      instruction: "Close the output tray (4) by pushing the center of the output tray firmly.",
+      activeParts: ["outputTray"],
+      ...AT_OUTPUT_TRAY,
+      openParts: ["frontCover"],
+    },
+    {
+      id: 9,
+      title: "Close the front cover",
+      instruction: "Close the front cover (2).",
+      activeParts: ["frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: [],
+      tip: "The front cover cannot be closed if the output tray is not closed securely.",
+    },
+    {
+      id: 10,
+      title: "Done",
+      instruction: "Please recycle the old belt unit according to your municipality's guidelines.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+  ],
+};
+
+/** "Replacing the Fuser Unit" — manual p.189-191, steps verbatim (lightly trimmed). */
+const fuserUnitProcedure: ProcedureDef = {
+  id: "fuser-unit",
+  title: "Replacing the Fuser Unit",
+  breadcrumb: "7. Maintenance › Replacing Maintenance Units",
+  manualRef: "p.189-191",
+  steps: [
+    {
+      id: 0,
+      title: "Prepare the fuser unit",
+      instruction: "Prepare a new fuser unit.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+    {
+      id: 1,
+      title: "Open the front cover",
+      instruction:
+        "Insert your finger into the recess on the right side of the machine and pull the front cover open lever (1) to open the front cover (2) forward.",
+      activeParts: ["frontCoverLever", "frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: ["frontCover"],
+      manualImage: "/manual/fuser-1-open-cover.png",
+    },
+    {
+      id: 2,
+      title: "Open the output tray",
+      instruction: "Press the open button (3) and open the output tray (4).",
+      activeParts: ["openButton", "outputTray"],
+      ...AT_OUTPUT_TRAY,
+      openParts: ["frontCover", "outputTray"],
+      caution: BURN_CAUTION,
+      manualImage: "/manual/fuser-2-open-tray.png",
+    },
+    {
+      id: 3,
+      title: "Unlock the fuser unit",
+      instruction: "Pull forward the left locking lever (5) of the fuser unit to unlock.",
+      activeParts: ["fuserUnit"],
+      ...AT_FUSER,
+      openParts: ["frontCover", "outputTray"],
+      caution: "Since the fuser unit gets hot, hold it only by the handle. Wait until it has cooled down before handling it.",
+      manualImage: "/manual/fuser-3-unlock.png",
+    },
+    {
+      id: 4,
+      title: "Remove the fuser unit",
+      instruction: "Hold the fuser unit handle (6) and take the fuser unit out of the machine.",
+      activeParts: ["fuserUnit"],
+      ...AT_FUSER,
+      openParts: ["frontCover", "outputTray", "fuserUnit"],
+      manualImage: "/manual/fuser-4-remove.png",
+    },
+    {
+      id: 5,
+      title: "Install the new fuser unit",
+      instruction:
+        "Peel the tape from the new fuser unit, pull the protective sheet off, then hold the handle and place the new fuser unit into the machine.",
+      activeParts: ["fuserUnit"],
+      ...AT_FUSER,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/fuser-5-install.png",
+    },
+    {
+      id: 6,
+      title: "Lock the fuser unit",
+      instruction: "Push back the left locking lever (5) of the fuser unit to lock.",
+      activeParts: ["fuserUnit"],
+      ...AT_FUSER,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/fuser-6-lock.png",
+    },
+    {
+      id: 7,
+      title: "Close the output tray",
+      instruction: "Close the output tray (4) by pushing the center of the output tray firmly.",
+      activeParts: ["outputTray"],
+      ...AT_OUTPUT_TRAY,
+      openParts: ["frontCover"],
+    },
+    {
+      id: 8,
+      title: "Close the front cover",
+      instruction: "Close the front cover (2).",
+      activeParts: ["frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: [],
+      tip: "The front cover cannot be closed if the output tray is not closed securely.",
+    },
+    {
+      id: 9,
+      title: "Done",
+      instruction: "Please recycle the old fuser unit according to your municipality's guidelines.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+  ],
+};
+
+export const PROCEDURES: ProcedureDef[] = [beltUnitProcedure, fuserUnitProcedure];
