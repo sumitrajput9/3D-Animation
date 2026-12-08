@@ -1,11 +1,23 @@
+import type { PaperType } from "../types";
+
 interface StatusBarProps {
   openSet: Set<string>;
   xray: number;
   exploded: boolean;
+  paperType: PaperType;
   onXrayChange: (value: number) => void;
   onToggleExploded: () => void;
   onCloseAll: () => void;
+  onPaperTypeChange: (value: PaperType) => void;
+  onPrint: () => void;
 }
+
+const PAPER_LABELS: Record<PaperType, string> = {
+  letter: "Letter",
+  a4: "A4",
+  photo: "Photo 4x6",
+  legal: "Legal",
+};
 
 const DRUM_CHIPS: Array<{ id: string; label: string }> = [
   { id: "imageDrumK", label: "K" },
@@ -14,7 +26,17 @@ const DRUM_CHIPS: Array<{ id: string; label: string }> = [
   { id: "imageDrumC", label: "C" },
 ];
 
-export function StatusBar({ openSet, xray, exploded, onXrayChange, onToggleExploded, onCloseAll }: StatusBarProps) {
+export function StatusBar({
+  openSet,
+  xray,
+  exploded,
+  paperType,
+  onXrayChange,
+  onToggleExploded,
+  onCloseAll,
+  onPaperTypeChange,
+  onPrint,
+}: StatusBarProps) {
   return (
     <div className="status-bar">
       <div className="chips-row">
@@ -28,7 +50,7 @@ export function StatusBar({ openSet, xray, exploded, onXrayChange, onToggleExplo
           );
         })}
         <span className={openSet.has("beltUnit") ? "chip warn" : "chip ok"}>
-          <span className="chip-dot" />
+          {openSet.has("beltUnit") ? null : <span aria-hidden>&#128275;&nbsp;</span>}
           Belt {openSet.has("beltUnit") ? "Unlocked" : "Locked"}
         </span>
       </div>
@@ -45,10 +67,23 @@ export function StatusBar({ openSet, xray, exploded, onXrayChange, onToggleExplo
           />
         </label>
         <button className={exploded ? "exploded-btn on" : "exploded-btn"} onClick={onToggleExploded}>
-          EXPLODED VIEW
+          &#128065;&nbsp; {exploded ? "ASSEMBLED VIEW" : "EXPLODED VIEW"} &#8250;
         </button>
         <button className="exploded-btn" onClick={onCloseAll}>
-          CLOSE ALL PARTS
+          &#10005;&nbsp; CLOSE ALL PARTS
+        </button>
+        <label className="paper-control">
+          PAPER
+          <select value={paperType} onChange={(e) => onPaperTypeChange(e.target.value as PaperType)}>
+            {Object.entries(PAPER_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="exploded-btn" onClick={onPrint}>
+          &#128424;&nbsp; TEST PRINT
         </button>
       </div>
 

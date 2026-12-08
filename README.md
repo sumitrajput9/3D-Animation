@@ -20,10 +20,6 @@ maintenance procedure step by step, highlighting and opening the real part in
 - **X-ray / exploded view** — a slider fades the outer shell to reveal the
   mechanism inside; an "exploded" toggle pulls every part apart at once for an
   overview.
-- **Real reference photos in 3D** — selecting a part opens an in-scene detail
-  card (anchored to the part itself, not a fixed screen overlay) with its
-  manual description and, where available, an actual photo of that part taken
-  from the client's own physical unit.
 - **Data-driven procedure/part definitions** — `src/data/procedure.ts` defines
   every part (`PartDef`) and procedure (`ProcedureDef`) declaratively, so new
   maintenance tasks or parts can be added without touching the rendering code.
@@ -47,7 +43,7 @@ src/
   components/
     Scene.tsx              Canvas setup, camera rig, lighting, renders all Parts
     Part.tsx                one printer part: real GLB model or placeholder
-                             primitive, hover/select highlighting, in-3D info card
+                             primitive, hover/select highlighting, hover tooltip
     Sidebar.tsx             step list / parts list navigation
     StepDetail.tsx          current step's instruction text and controls
     StatusBar.tsx           x-ray slider, exploded toggle, close-all button

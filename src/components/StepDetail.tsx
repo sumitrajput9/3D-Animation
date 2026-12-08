@@ -1,4 +1,4 @@
-import type { ProcedureDef } from "../types";
+import type { PaperType, ProcedureDef } from "../types";
 
 interface StepDetailProps {
   procedure: ProcedureDef;
@@ -7,21 +7,65 @@ interface StepDetailProps {
   onBack: () => void;
   onNext: () => void;
   onTogglePlay: () => void;
+  collapsed: boolean;
+  printStatus: "feeding" | "done" | null;
+  paperType: PaperType;
+  muted: boolean;
+  onToggleMute: () => void;
 }
 
-export function StepDetail({ procedure, stepIndex, playing, onBack, onNext, onTogglePlay }: StepDetailProps) {
+const PAPER_LABELS: Record<PaperType, string> = {
+  letter: "Letter",
+  a4: "A4",
+  photo: "Photo 4x6",
+  legal: "Legal",
+};
+
+export function StepDetail({
+  procedure,
+  stepIndex,
+  playing,
+  onBack,
+  onNext,
+  onTogglePlay,
+  collapsed,
+  printStatus,
+  paperType,
+  muted,
+  onToggleMute,
+}: StepDetailProps) {
   const step = procedure.steps[stepIndex];
   const isLast = stepIndex === procedure.steps.length - 1;
 
   return (
-    <div className="step-detail">
+    <div className={collapsed ? "step-detail collapsed" : "step-detail"}>
       <div className="step-detail-head">
         <span className="step-pill">
           <span className="step-pill-diamond" />
           STEP {step.id}
         </span>
-        <span className="manual-ref">User Manual {procedure.manualRef}</span>
+        <span className="step-detail-head-right">
+          <span className="manual-ref">User Manual {procedure.manualRef}</span>
+          <button
+            className="mute-btn"
+            onClick={onToggleMute}
+            aria-label={muted ? "Unmute step narration" : "Mute step narration"}
+            title={muted ? "Unmute narration" : "Mute narration"}
+          >
+            {muted ? <>&#128263;</> : <>&#128266;</>}
+          </button>
+        </span>
       </div>
+
+      {printStatus && (
+        <div className={printStatus === "feeding" ? "print-status feeding" : "print-status done"}>
+          {printStatus === "feeding" ? (
+            <>&#128424;&nbsp; Test print ({PAPER_LABELS[paperType]}) feeding through the machine&hellip;</>
+          ) : (
+            <>&#10003;&nbsp; Test print ({PAPER_LABELS[paperType]}) complete &mdash; check the output tray</>
+          )}
+        </div>
+      )}
 
       <h2 className="step-detail-title">{step.title}</h2>
       <p className="step-detail-instruction">{step.instruction}</p>

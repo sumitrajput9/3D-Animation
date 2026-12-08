@@ -17,6 +17,7 @@ export function TopBar({ procedureIndex, onProcedureChange }: TopBarProps) {
       </div>
 
       <div className="breadcrumb-row">
+        <span className="wrench">&#128295;</span>
         <span>{procedure.breadcrumb}</span>
         <span className="sep">&rsaquo;</span>
         <select
@@ -34,11 +35,9 @@ export function TopBar({ procedureIndex, onProcedureChange }: TopBarProps) {
 
       <div className="top-icons">
         <button title="Home">&#8962;</button>
-        <button title="Fullscreen">&#9974;</button>
-        <button title="Chat" className="chat-btn">
-          &#9993;
-          <span className="online-dot" />
-        </button>
+        <button title="Help">&#63;</button>
+        <button title="Download">&#8681;</button>
+        <button title="Print">&#9113;</button>
       </div>
     </div>
   );

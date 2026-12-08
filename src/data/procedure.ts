@@ -102,6 +102,11 @@ export const PARTS: PartDef[] = [
     isShell: true,
     models: [{ file: "hood.glb", scale: 1 }, { file: "hood_lining.glb", scale: 1 }],
     referencePhoto: "/reference-photos/output-tray-hood.jpg",
+    // hood.glb was scanned with the real lid propped open — there's no closed pose in
+    // the file, and neither a guessed hinge rotation (swung it sideways into a broken
+    // sliver) nor a generic flat placeholder box (didn't read as this printer at all)
+    // looked right. Left showing its one real scanned pose always, open or not, until
+    // a properly closed-pose scan of this part exists.
   },
   {
     id: "mpTray",
@@ -350,12 +355,30 @@ function camFor(target: [number, number, number], distance = 0.7): { cameraPos: 
   return { cameraTarget: target, cameraPos: [target[0] + dx, target[1] + dy, target[2] + dz] };
 }
 
-const OVERVIEW = camFor([0, 0.13, 0], 0.95);
-const AT_FRONT_COVER = camFor([0, 0.1, 0.27], 0.65);
-const AT_OUTPUT_TRAY = camFor([0, 0.28, 0.05], 0.65);
-const AT_DRUMS = camFor([0, 0.17, 0.02], 0.6);
-const AT_BELT = camFor([0, 0.08, 0.02], 0.55);
-const AT_FUSER = camFor([0, 0.21, -0.21], 0.55);
+// Every camFor() distance below got pulled back ~30% from its original tuning — the
+// viewport used to be a squarer flex column sharing the window with the sidebar/step
+// panel; now that it's full-bleed behind them (see the floating-panel layout change),
+// a browser window is usually much wider than it is tall, and PerspectiveCamera's fov
+// is the VERTICAL field of view, so a short-but-wide window gives no extra headroom
+// up/down — the same old distance now crops the printer's top/bottom noticeably.
+// Target y raised (0.13->0.2, 0.17->0.24) and distance bumped further on these two —
+// the output tray's hood swings open well above the cabinet's own height, and a frame
+// centred near the cabinet's own mid-height wastes its margin on empty floor space
+// below while still cropping the hood's tip above. Shifting the look-at point itself
+// up, not just pulling back, is what actually buys headroom at the top specifically.
+// Pulled back substantially further again (not just another small nudge) — the
+// previous round of bumps still wasn't enough headroom in practice.
+export const OVERVIEW = camFor([0, 0.22, 0], 1.9);
+/** Wide enough to fit every part at its fully-exploded offset (drums move out to
+ * x=-0.6, the belt unit out to z=+0.6) without clipping — flown to automatically
+ * when the exploded/assembled toggle is switched on, matching the reference
+ * site's own auto-reframe behaviour. */
+export const EXPLODED_CAMERA = camFor([0, 0.1, 0.05], 2.9);
+const AT_FRONT_COVER = camFor([0, 0.1, 0.27], 1.2);
+const AT_OUTPUT_TRAY = camFor([0, 0.3, 0.05], 1.3);
+const AT_DRUMS = camFor([0, 0.26, 0.02], 1.3);
+const AT_BELT = camFor([0, 0.08, 0.02], 1.0);
+const AT_FUSER = camFor([0, 0.21, -0.21], 1.0);
 
 const drums = ["imageDrumK", "imageDrumY", "imageDrumM", "imageDrumC"];
 

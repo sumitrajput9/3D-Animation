@@ -13,6 +13,7 @@ interface SidebarProps {
   selectedPartId: string | null;
   onPartSelect: (partId: string) => void;
   onPartHover: (partId: string | null) => void;
+  collapsed: boolean;
 }
 
 export function Sidebar({
@@ -25,9 +26,10 @@ export function Sidebar({
   selectedPartId,
   onPartSelect,
   onPartHover,
+  collapsed,
 }: SidebarProps) {
   return (
-    <div className="sidebar">
+    <div className={collapsed ? "sidebar collapsed" : "sidebar"}>
       <div className="tabs">
         <button className={tab === "steps" ? "tab active" : "tab"} onClick={() => onTabChange("steps")}>
           Steps
@@ -39,19 +41,24 @@ export function Sidebar({
 
       <div className="sidebar-list">
         {tab === "steps"
-          ? procedure.steps.map((s, i) => (
-              <button
-                key={s.id}
-                className={i === stepIndex ? "list-row active" : "list-row"}
-                onClick={() => onStepSelect(i)}
-              >
-                <span className="badge">{s.id}</span>
-                <div className="list-row-text">
-                  <div className="list-row-title">{s.title}</div>
-                  <div className="list-row-desc">{s.instruction}</div>
-                </div>
-              </button>
-            ))
+          ? procedure.steps.map((s, i) => {
+              const done = i < stepIndex;
+              const active = i === stepIndex;
+              return (
+                <button
+                  key={s.id}
+                  className={`list-row${active ? " active" : ""}${done ? " done" : ""}`}
+                  onClick={() => onStepSelect(i)}
+                >
+                  <span className="badge">{done ? "✓" : s.id}</span>
+                  <div className="list-row-text">
+                    <div className="list-row-title">{s.title}</div>
+                    <div className="list-row-desc">{s.instruction}</div>
+                  </div>
+                  {active && <span className="list-row-chevron">&#8250;</span>}
+                </button>
+              );
+            })
           : PART_LIST.map((p, i) => {
               const isActive = p.partId === activePartId || p.partId === selectedPartId;
               return (
@@ -70,6 +77,12 @@ export function Sidebar({
                 </button>
               );
             })}
+      </div>
+
+      <div className="sidebar-footer">
+        <img src="/reference-photos/cabinet-front.jpg" alt="931-BL" />
+        <div className="sidebar-footer-title">931-BL</div>
+        <div className="sidebar-footer-sub">Service Procedure</div>
       </div>
     </div>
   );

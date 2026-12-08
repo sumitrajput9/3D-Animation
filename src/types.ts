@@ -15,6 +15,16 @@ export interface PartDef {
   shape?: "box" | "cylinder";
   /** Direction + distance this part moves away from the body in exploded view. */
   explodeOffset: [number, number, number];
+  /** Some scanned GLBs (e.g. the output tray/hood) were captured with the real lid
+   * physically propped open — the mesh has no "closed" pose baked in at all (and isn't
+   * a simple hinge shape a single rotation can approximate — it has real depth in more
+   * than one axis). Rather than guess a rotation blind, show this simple flat box
+   * instead of the real model while the part is closed; the real scanned mesh still
+   * renders once it's actually opened. */
+  closedPlaceholder?: {
+    size: [number, number, number];
+    position: [number, number, number];
+  };
   /** Where this part is documented, e.g. "Names of Components · p.23" or "p.184-188". */
   manualRef: string;
   /** Has a real blue grip/knob/handle the manual calls out by colour (p.186-191). */
@@ -75,6 +85,11 @@ export interface StepDef {
   /** Real diagram cropped from the manual PDF (public/manual/*.png), when one exists for this step. */
   manualImage?: string;
 }
+
+/** Visual-only test-print demo (Tray/MP Tray area) — not tied to any real tray
+ * configuration, just lets the user pick a sheet size and watch a sample print feed
+ * through the machine. */
+export type PaperType = "letter" | "a4" | "photo" | "legal";
 
 export interface ProcedureDef {
   id: string;

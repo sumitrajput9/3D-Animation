@@ -4,6 +4,10 @@ import { Html, RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { PartDef } from "../types";
 
+// The reference site's X-ray effect tints the shell a bright cyan-blue "hologram"
+// colour as it fades, rather than just draining to grey/black.
+const XRAY_TINT = new THREE.Color("#4fc3ff");
+
 interface PointerHandlers {
   onPointerOver: (e: { stopPropagation: () => void }) => void;
   onPointerOut: (e: { stopPropagation: () => void }) => void;
@@ -40,6 +44,10 @@ function ModelPiece({
       const src = mesh.material as THREE.MeshStandardMaterial;
       const mat = src.clone();
       if (tint) mat.color = new THREE.Color(tint);
+      // Captured once, before any X-ray tinting — the colour to lerp back toward
+      // when X-ray fades back to 0, since the in-place tint below overwrites
+      // mat.color directly rather than keeping a separate "base" material.
+      mat.userData.baseColor = mat.color.clone();
       mesh.material = mat;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -49,7 +57,9 @@ function ModelPiece({
   }, [scene, tint, file]);
 
   const shellFade = isShell ? xray / 100 : 0;
-  const opacity = 1 - shellFade * 0.88;
+  // Never below ~0.35 — the reference site's own X-ray look stays a readable glassy
+  // tint even at max, not faded to near-nothing.
+  const opacity = 1 - shellFade * 0.65;
   const isTransparent = shellFade > 0.02;
 
   useEffect(() => {
@@ -57,12 +67,23 @@ function ModelPiece({
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh) return;
       const mat = mesh.material as THREE.MeshStandardMaterial;
-      mat.emissive = new THREE.Color(highlighted ? "#2f6fed" : "#000000");
-      mat.emissiveIntensity = highlighted ? 0.5 : 0;
+      const baseColor = (mat.userData.baseColor as THREE.Color) ?? mat.color;
+      if (isTransparent) {
+        // Glowing cyan "hologram" look (matches the reference site's own X-ray
+        // treatment) instead of flipping to literal wireframe, which read as broken/
+        // missing geometry against our dark background once compared side by side.
+        mat.color.copy(baseColor).lerp(XRAY_TINT, shellFade);
+        mat.emissive = XRAY_TINT.clone();
+        mat.emissiveIntensity = highlighted ? 0.55 : 0.25 + shellFade * 0.9;
+      } else {
+        mat.color.copy(baseColor);
+        mat.emissive = new THREE.Color(highlighted ? "#c0392b" : "#000000");
+        mat.emissiveIntensity = highlighted ? 0.55 : 0;
+      }
       mat.transparent = isTransparent;
       mat.opacity = opacity;
       mat.depthWrite = !isTransparent;
-      mat.wireframe = isTransparent && shellFade > 0.6;
+      mat.wireframe = false;
       mat.needsUpdate = true;
     });
   }, [clone, highlighted, isTransparent, opacity, shellFade]);
@@ -75,18 +96,21 @@ interface PartProps {
   hovered: boolean;
   selected: boolean;
   active: boolean;
+  /** True only for the single part a step's camera actually frames (activeParts[0]) —
+   * several parts can be `active` at once (e.g. all four drums during "Remove the four
+   * image drums"), but showing a tooltip for every one of them during autoplay was
+   * giant overlapping clutter, not a label. Only this one gets an automatic tooltip. */
+  primary: boolean;
   /** 0-100 — how far the outer shell has faded away to reveal the mechanism. */
   xray: number;
   open: boolean;
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
-  /** Dismiss the in-3D detail card without toggling the part open/closed. */
-  onCloseInfo: () => void;
 }
 
 /** One printer part — a real client-supplied GLB mesh where one exists, otherwise a
  * placeholder box/cylinder standing in until one is modelled. */
-export function Part({ def, hovered, selected, active, xray, open, onHover, onSelect, onCloseInfo }: PartProps) {
+export function Part({ def, hovered, selected, active, primary, xray, open, onHover, onSelect }: PartProps) {
   const groupRef = useRef<THREE.Group>(null);
   const [restPos] = useState(() => new THREE.Vector3(...def.position));
   const targetPos = useRef(new THREE.Vector3());
@@ -98,7 +122,9 @@ export function Part({ def, hovered, selected, active, xray, open, onHover, onSe
       def.position[1] + (open ? def.explodeOffset[1] : 0),
       def.position[2] + (open ? def.explodeOffset[2] : 0)
     );
-    groupRef.current.position.lerp(targetPos.current, Math.min(1, delta * 6));
+    // Slower than a snap (was delta*6, basically done in one frame) so the open/close
+    // glide is actually visible to watch during "Play all" autoplay, not just a jump cut.
+    groupRef.current.position.lerp(targetPos.current, Math.min(1, delta * 2.6));
   });
 
   const highlight = hovered || selected || active;
@@ -120,59 +146,72 @@ export function Part({ def, hovered, selected, active, xray, open, onHover, onSe
   const hasRealModel = def.models && def.models.length > 0;
 
   const shellFade = def.isShell ? xray / 100 : 0;
-  const opacity = 1 - shellFade * 0.88;
+  const opacity = 1 - shellFade * 0.65;
   const isTransparent = shellFade > 0.02;
   const size = def.size ?? [0.2, 0.2, 0.2];
   const radius = Math.min(0.02, Math.min(...size) * 0.18);
 
   const material = (
     <meshStandardMaterial
-      color={isTransparent ? "#6f9bff" : def.color}
-      emissive={highlight ? "#2f6fed" : "#000000"}
-      emissiveIntensity={highlight ? 0.55 : 0}
+      color={isTransparent ? "#4fc3ff" : def.color}
+      emissive={isTransparent ? "#4fc3ff" : highlight ? "#c0392b" : "#000000"}
+      emissiveIntensity={isTransparent ? 0.25 + shellFade * 0.9 : highlight ? 0.55 : 0}
       transparent={isTransparent}
       opacity={opacity}
       depthWrite={!isTransparent}
-      wireframe={isTransparent && shellFade > 0.6}
       roughness={0.55}
       metalness={0.08}
     />
   );
 
+  const modelsContent = hasRealModel
+    ? def.models!.map((m, i) => (
+        <ModelPiece
+          key={i}
+          file={m.file}
+          scale={m.scale}
+          tint={m.tint}
+          offset={m.offset}
+          highlighted={highlight}
+          isShell={def.isShell}
+          xray={xray}
+        />
+      ))
+    : def.shape === "box" ? (
+        <RoundedBox args={size} radius={radius} smoothness={3}>
+          {material}
+        </RoundedBox>
+      ) : (
+        <mesh>
+          <cylinderGeometry args={[size[0] / 2, size[0] / 2, size[1], 32]} />
+          {material}
+        </mesh>
+      );
+
   return (
     <group ref={groupRef} position={restPos}>
       <group {...handlers}>
-        {hasRealModel
-          ? def.models!.map((m, i) => (
-              <ModelPiece
-                key={i}
-                file={m.file}
-                scale={m.scale}
-                tint={m.tint}
-                offset={m.offset}
-                highlighted={highlight}
-                isShell={def.isShell}
-                xray={xray}
-              />
-            ))
-          : def.shape === "box" ? (
-              <RoundedBox args={size} radius={radius} smoothness={3}>
-                {material}
-              </RoundedBox>
-            ) : (
-              <mesh>
-                <cylinderGeometry args={[size[0] / 2, size[0] / 2, size[1], 32]} />
-                {material}
-              </mesh>
-            )}
+        {def.closedPlaceholder && !open ? (
+          <RoundedBox args={def.closedPlaceholder.size} radius={0.008} smoothness={3} position={def.closedPlaceholder.position}>
+            <meshStandardMaterial
+              color={def.color}
+              emissive={highlight ? "#c0392b" : "#000000"}
+              emissiveIntensity={highlight ? 0.55 : 0}
+              roughness={0.55}
+              metalness={0.08}
+            />
+          </RoundedBox>
+        ) : (
+          modelsContent
+        )}
 
         {/* Blue grip/knob/handle marker — the manual calls these out by colour (p.186-191). */}
         {def.hasGrip && (
           <mesh position={def.gripOffset ?? [0, 0.15, 0]}>
             <sphereGeometry args={[0.025, 16, 16]} />
             <meshStandardMaterial
-              color="#2f6fed"
-              emissive="#2f6fed"
+              color="#c0392b"
+              emissive="#c0392b"
               emissiveIntensity={highlight ? 0.9 : 0.4}
             />
           </mesh>
@@ -192,39 +231,21 @@ export function Part({ def, hovered, selected, active, xray, open, onHover, onSe
         )}
       </group>
 
-      {hovered && !selected && (
-        <Html distanceFactor={3} position={[0, (def.size?.[1] ?? 0.3) / 2 + 0.12, 0]}>
-          <div className="part-tooltip">
+      {/* Shows on hover as before, but also for the step's one primary part — so during
+          "Play all" autoplay, with nobody hovering anything, the part the step is
+          actually about still gets labelled, not just highlighted. No distanceFactor:
+          that billboard-scales by camera distance, which blew up into giant overlapping
+          text once the camera framed a step closely — a fixed on-screen size stays
+          readable at any zoom. */}
+      {(hovered || primary) && (
+        <Html position={[0, (def.size?.[1] ?? 0.3) / 2 + 0.12, 0]}>
+          {/* key={def.id} forces a fresh mount (not just a re-render) each time this
+              shows up for a new primary part during autoplay, so the CSS entrance
+              animation — which only plays on mount — actually replays every step
+              instead of only once on the very first part it ever appears on. */}
+          <div className="part-tooltip" key={def.id}>
             {def.componentNo != null && <span className="part-tooltip-no">{def.componentNo}</span>}
             {def.label}
-          </div>
-        </Html>
-      )}
-
-      {selected && (
-        <Html distanceFactor={2.2} position={[0, (def.size?.[1] ?? 0.3) / 2 + 0.16, 0]} occlude={false}>
-          <div className="part-info-3d" onPointerDown={(e) => e.stopPropagation()}>
-            <button
-              className="part-info-3d-close"
-              onClick={(e) => {
-                e.stopPropagation();
-                onCloseInfo();
-              }}
-            >
-              &times;
-            </button>
-            <div className="part-info-3d-header">
-              {def.componentNo != null && <span className="badge">{def.componentNo}</span>}
-              <span className="part-info-3d-title">{def.label}</span>
-            </div>
-            <div className="part-info-3d-ref">{def.manualRef}</div>
-            <p className="part-info-3d-desc">{def.description}</p>
-            {def.referencePhoto && (
-              <figure className="part-info-3d-photo">
-                <img src={def.referencePhoto} alt={`${def.label} on the client's own 931-BL`} />
-                <figcaption>Client's actual unit</figcaption>
-              </figure>
-            )}
           </div>
         </Html>
       )}

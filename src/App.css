@@ -2,6 +2,23 @@
   box-sizing: border-box;
 }
 
+/* Light panels over a dark 3D viewport, blue accent instead of red — matches the
+ * reference "clean prototype" look instead of the all-dark theme this app used
+ * before. The top bar and viewport intentionally stay dark; only the floating
+ * steps/instructions panels and their controls switch to the light palette. */
+:root {
+  --panel-bg: #ffffff;
+  --panel-bg-alt: #f3f5f8;
+  --text-primary: #161a22;
+  --text-secondary: #6b7280;
+  --border: #e3e6eb;
+  --accent: #c0392b;
+  --accent-soft: rgba(192, 57, 43, 0.12);
+  --success: #1a9a57;
+  --warn: #c98a1a;
+  --danger: #d8352c;
+}
+
 html,
 body,
 #root {
@@ -10,6 +27,7 @@ body,
   background: #0e1116;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #e7eaf0;
+  font-size: 14px;
 }
 
 button {
@@ -30,7 +48,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 52px;
+  height: 48px;
   padding: 0 16px;
   background: #12151c;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -40,12 +58,12 @@ button {
 .brand-block {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .brand-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #e03131;
 }
@@ -53,22 +71,26 @@ button {
 .brand-name {
   font-weight: 700;
   letter-spacing: 0.03em;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .brand-subtitle {
-  font-size: 12px;
+  font-size: 11px;
   color: #8a93a6;
 }
 
 .breadcrumb-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
+  gap: 7px;
+  font-size: 11px;
   color: #8a93a6;
   flex: 1;
   justify-content: center;
+}
+
+.breadcrumb-row .wrench {
+  color: var(--accent);
 }
 
 .breadcrumb-row .sep {
@@ -81,83 +103,147 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   padding: 3px 6px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .top-icons {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .top-icons button {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #1a1f29;
-  color: #e7eaf0;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9aa2b1;
   cursor: pointer;
   position: relative;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.online-dot {
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2fb344;
-  border: 1px solid #12151c;
+.top-icons button:hover {
+  background: #1a1f29;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e7eaf0;
 }
 
-/* ---------- Body layout ---------- */
+/* ---------- Body layout ----------
+ * The 3D viewport fills the entire body edge to edge (like the reference site) —
+ * the steps list and instruction panel float ON TOP of it as translucent blurred
+ * cards, not as solid flex-column siblings squeezing the viewport down to whatever
+ * space is left over. That's what actually gives the center all its open space. */
 .app-body {
   flex: 1;
-  display: flex;
+  position: relative;
   min-height: 0;
 }
 
 /* ---------- Sidebar (Steps / Parts) ---------- */
 .sidebar {
-  width: 300px;
-  flex-shrink: 0;
-  background: #12151c;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  bottom: 92px;
+  /* Never wider than the viewport itself (minus its own side margins) — the fixed
+     264px was overflowing past the edge on phone-width screens. */
+  width: min(264px, calc(100vw - 32px));
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
+  z-index: 5;
+  color: var(--text-primary);
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.sidebar.collapsed {
+  transform: translateX(calc(-100% - 16px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Small tab attached to each floating panel's outer edge that slides/hides it,
+ * giving the 3D viewport the full window when neither is needed. Stays in place
+ * (doesn't move with the panel) so it's always reachable to bring the panel back. */
+.panel-toggle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: left 0.25s ease, right 0.25s ease;
+}
+
+.panel-toggle.left {
+  /* Matches .sidebar's own clamped width (min(264px, 100vw - 32px)) plus the same 24px
+     gap it always had — otherwise this sat at a fixed offset built for the full 264px
+     panel and drifted off the panel's actual edge once the panel clamped narrower. */
+  left: calc(min(264px, 100vw - 32px) + 24px);
+}
+
+.panel-toggle.left.collapsed {
+  left: 16px;
+}
+
+.panel-toggle.right {
+  right: calc(min(320px, 100vw - 32px) + 28px);
+}
+
+.panel-toggle.right.collapsed {
+  right: 16px;
 }
 
 .tabs {
   display: flex;
   gap: 6px;
   padding: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .tab {
   flex: 1;
-  padding: 7px 0;
-  font-size: 12px;
+  padding: 6px 0;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #1a1f29;
-  color: #aab2c2;
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .tab.active {
-  background: #c0392b;
-  border-color: #c0392b;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
 .sidebar-list {
   flex: 1;
   overflow-y: auto;
-  padding: 0 8px 8px;
+  padding: 8px;
 }
 
 .list-row {
@@ -166,56 +252,101 @@ button {
   gap: 10px;
   width: 100%;
   text-align: left;
-  padding: 9px 8px;
-  margin-bottom: 4px;
+  padding: 8px;
+  margin-bottom: 3px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
-  color: #e7eaf0;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
 .list-row:hover {
-  background: #1a1f29;
+  background: var(--panel-bg-alt);
 }
 
 .list-row.active {
-  background: rgba(192, 57, 43, 0.18);
-  border-color: #c0392b;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.list-row.done .badge {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
 }
 
 .badge {
   flex-shrink: 0;
-  min-width: 20px;
+  width: 20px;
   height: 20px;
-  padding: 0 4px;
-  border-radius: 5px;
-  background: #c0392b;
-  color: #fff;
-  font-size: 11px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  border: 1.5px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 10px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.list-row.active .badge {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .list-row-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .list-row-desc {
-  font-size: 11px;
-  color: #8a93a6;
+  font-size: 10.5px;
+  color: var(--text-secondary);
   line-height: 1.35;
   margin-top: 2px;
 }
 
+.list-row-chevron {
+  margin-left: auto;
+  align-self: center;
+  color: var(--accent);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* ---------- Sidebar footer card (small printer summary) ---------- */
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 12px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-footer img {
+  width: 72px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.sidebar-footer-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.sidebar-footer-sub {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
 /* ---------- Viewport ---------- */
 .viewport {
-  flex: 1;
-  position: relative;
-  min-width: 0;
+  position: absolute;
+  inset: 0;
 }
 
 .viewport canvas {
@@ -274,17 +405,17 @@ button {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 10.5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #1a1f29;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #c4cad6;
 }
 
 .chip-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
 }
 
@@ -307,27 +438,52 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: #c4cad6;
 }
 
 .xray-control input[type="range"] {
-  width: 160px;
+  width: 150px;
   accent-color: #c0392b;
 }
 
-.exploded-btn {
+.paper-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #c4cad6;
+}
+
+.paper-control select {
   font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #e7eaf0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(192, 57, 43, 0.4);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.exploded-btn {
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: #1a1f29;
+  border-radius: 999px;
+  border: 1px solid rgba(192, 57, 43, 0.4);
+  background: rgba(255, 255, 255, 0.06);
   color: #e7eaf0;
   cursor: pointer;
+}
+
+.exploded-btn:hover {
+  border-color: #c0392b;
 }
 
 .exploded-btn.on {
@@ -337,116 +493,92 @@ button {
 
 .hint {
   text-align: center;
-  font-size: 11px;
+  font-size: 10.5px;
   color: #6b7280;
 }
 
-/* ---------- Part info popup card ---------- */
-/* ---------- in-3D part detail card (anchored to the part, not the screen) ---------- */
-.part-info-3d {
-  position: relative;
-  width: 260px;
-  background: #12151cf0;
-  border: 1px solid #c0392b;
-  border-radius: 10px;
-  padding: 12px 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  color: #e7eaf0;
-  pointer-events: auto;
-  cursor: default;
-}
-
-.part-info-3d-close {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  background: none;
-  border: none;
-  color: #8a93a6;
-  font-size: 16px;
-  cursor: pointer;
-  line-height: 1;
-}
-
-.part-info-3d-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 2px;
-}
-
-.part-info-3d-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.part-info-3d-ref {
-  font-size: 11px;
-  color: #6b8bd6;
-  margin-bottom: 6px;
-}
-
-.part-info-3d-desc {
-  font-size: 12px;
-  color: #c4cad6;
-  line-height: 1.4;
-  margin: 0;
-}
-
-.part-info-3d-photo {
-  margin: 10px 0 0;
-}
-
-.part-info-3d-photo img {
-  width: 100%;
-  border-radius: 6px;
-  display: block;
-  border: 1px solid #2a2f3a;
-}
-
-.part-info-3d-photo figcaption {
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #6b8bd6;
-  margin-top: 4px;
-}
 
 /* ---------- 3D hover tooltip ---------- */
 .part-tooltip {
-  background: #10131a;
-  border: 1px solid #2f6fed;
-  color: #fff;
+  position: relative;
+  background: rgba(12, 13, 16, 0.92);
+  color: #f2f3f6;
   font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 5px 10px;
+  margin-bottom: 9px;
+  border-radius: 7px;
   white-space: nowrap;
   transform: translate(-50%, -100%);
   pointer-events: none;
   display: flex;
   align-items: center;
   gap: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  /* Plays once per mount (a `transition` can't animate an entrance — there's no prior
+     state to interpolate from) so it fades/settles in instead of popping in instantly,
+     each time autoplay hands the tooltip to a new primary part. */
+  animation: tooltip-pop 0.2s ease-out;
+}
+
+@keyframes tooltip-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -92%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.part-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  background: rgba(12, 13, 16, 0.92);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 1px;
 }
 
 .part-tooltip-no {
-  background: #2f6fed;
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 4px;
-  padding: 0 4px;
+  padding: 0 5px;
   font-size: 10px;
   font-weight: 700;
+  color: #cfd3dc;
 }
 
 /* ---------- Right step-detail panel ---------- */
 .step-detail {
-  width: 340px;
-  flex-shrink: 0;
-  background: #12151c;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 92px;
+  width: min(320px, calc(100vw - 32px));
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
   padding: 16px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
+  z-index: 5;
+  color: var(--text-primary);
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.step-detail.collapsed {
+  transform: translateX(calc(100% + 16px));
+  opacity: 0;
+  pointer-events: none;
 }
 
 .step-detail-head {
@@ -459,9 +591,9 @@ button {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #c0392b;
+  background: var(--accent);
   color: #fff;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 4px 10px;
@@ -469,40 +601,64 @@ button {
 }
 
 .step-pill-diamond {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   background: #fff;
   transform: rotate(45deg);
 }
 
+.step-detail-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .manual-ref {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.mute-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--panel-bg-alt);
   font-size: 11px;
-  color: #8a93a6;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mute-btn:hover {
+  border-color: var(--accent);
 }
 
 .step-detail-title {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   margin: 0;
 }
 
 .step-detail-instruction {
-  font-size: 13px;
-  color: #c4cad6;
+  font-size: 12.5px;
+  color: var(--text-secondary);
   line-height: 1.5;
   margin: 0;
 }
 
 .illustration-box {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
-  background: #171b24;
+  background: var(--panel-bg-alt);
 }
 
 .illustration-label {
-  font-size: 12px;
-  color: #c4cad6;
+  font-size: 11.5px;
+  color: var(--text-secondary);
   margin-bottom: 8px;
 }
 
@@ -510,10 +666,10 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(224, 49, 49, 0.15);
-  border: 1px solid #e03131;
-  color: #ff8787;
-  font-size: 11px;
+  background: rgba(216, 53, 44, 0.1);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 10.5px;
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 6px;
@@ -523,6 +679,12 @@ button {
 .illustration-img {
   display: block;
   width: 100%;
+  /* Fixed preview height + contain, not just width:100% with auto height — some manual
+     diagrams are tall enough to run past the box's bottom edge and get their own
+     caption text cut off mid-sentence. This always shows the whole image, scaled to
+     fit, regardless of its native aspect ratio. */
+  height: 230px;
+  object-fit: contain;
   border-radius: 6px;
   background: #fff;
 }
@@ -531,7 +693,7 @@ button {
   position: relative;
   height: 90px;
   border-radius: 6px;
-  background: repeating-linear-gradient(135deg, #1e2430, #1e2430 10px, #1a1f29 10px, #1a1f29 20px);
+  background: repeating-linear-gradient(135deg, #eef0f4, #eef0f4 10px, #e4e7ed 10px, #e4e7ed 20px);
   overflow: hidden;
 }
 
@@ -541,7 +703,7 @@ button {
   right: 20%;
   top: 25%;
   bottom: 25%;
-  border: 2px solid #6b8bd6;
+  border: 2px solid var(--accent);
   border-radius: 4px;
 }
 
@@ -551,28 +713,51 @@ button {
   top: 40%;
   width: 24px;
   height: 24px;
-  border-top: 3px solid #e03131;
-  border-right: 3px solid #e03131;
+  border-top: 3px solid var(--danger);
+  border-right: 3px solid var(--danger);
   transform: rotate(45deg);
 }
 
 .tip-box {
-  border-left: 3px solid #2fb344;
-  background: rgba(47, 179, 68, 0.1);
+  border-left: 3px solid var(--success);
+  background: rgba(26, 154, 87, 0.08);
   padding: 8px 10px;
   border-radius: 4px;
-  font-size: 12px;
-  color: #b4e6bf;
+  font-size: 11.5px;
+  color: #157a46;
   line-height: 1.4;
 }
 
+.print-status {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  animation: tooltip-pop 0.2s ease-out;
+}
+
+.print-status.feeding {
+  border-left: 3px solid var(--accent);
+  background: rgba(192, 57, 43, 0.1);
+  color: var(--accent);
+}
+
+.print-status.done {
+  border-left: 3px solid var(--success);
+  background: rgba(26, 154, 87, 0.1);
+  color: #157a46;
+}
+
 .caution-box {
-  border-left: 3px solid #e03131;
-  background: rgba(224, 49, 49, 0.1);
+  border-left: 3px solid var(--danger);
+  background: rgba(216, 53, 44, 0.08);
   padding: 8px 10px;
   border-radius: 4px;
-  font-size: 12px;
-  color: #ffb3b3;
+  font-size: 11.5px;
+  color: var(--danger);
   line-height: 1.4;
 }
 
@@ -589,14 +774,18 @@ button {
 
 .step-detail-actions button {
   flex: 1;
-  padding: 9px 0;
-  font-size: 12px;
+  padding: 8px 0;
+  font-size: 11.5px;
   font-weight: 600;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #1a1f29;
-  color: #e7eaf0;
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  color: var(--text-primary);
   cursor: pointer;
+}
+
+.step-detail-actions button:hover:not(:disabled) {
+  background: var(--panel-bg-alt);
 }
 
 .step-detail-actions button:disabled {
@@ -605,6 +794,7 @@ button {
 }
 
 .step-detail-actions button.next {
-  background: #c0392b;
-  border-color: #c0392b;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
