@@ -443,24 +443,37 @@ function homeView() {
 const rel = (c, t) => { const y = P.g.userData.tgt?.y ?? 0; flyTo([c[0], c[1] + y, c[2]], [t[0], t[1] + y, t[2]]); };
 
 /* ---------- procedures ----------
-   toner/paper below are still illustrative placeholder text (no manual pages
-   captured for those two yet). belt/fuser are the real step text from the
-   931-BL service manual (see src/data/procedure.ts in the main app —
-   beltUnitProcedure p.184-188, fuserUnitProcedure p.189-191), reworded only
-   enough to reference parts that exist in this standalone demo's geometry. */
+   All four procedures below are now the real step text from the 931-BL User's
+   Manual (see src/data/procedure.ts in the main app — loadingPaperProcedure
+   p.38-40, tonerCartridgeCMYProcedure p.172-174, beltUnitProcedure p.184-188,
+   fuserUnitProcedure p.189-191), reworded only enough to reference parts that
+   exist in this standalone demo's geometry. */
 const PROCS = {
   toner: [
-    { t: 'Overview', d: 'Make sure the printer is idle. You will open the top cover to reach the four toner cartridges.', s: {}, hl: ['Toner Y', 'Toner M', 'Toner C', 'Toner K'], c: [8, 6, 10], g: [0, 2.6, 0], x: true },
-    { t: 'Open the top cover', d: 'Lift the top cover from the front edge until it stops.', s: { top: true }, hl: ['Top cover'], c: [7, 8.5, 9], g: [0, 3.4, 0] },
-    { t: 'Find the cartridge', d: 'From front to back: Yellow, Magenta, Cyan, Black. Check the colour tab on the left end.', s: { top: true }, hl: ['Toner C'], c: [-4.5, 8, 5.5], g: [0, 3, -0.3] },
-    { t: 'Unlock and lift out', d: 'Turn the blue lever on the right end toward the front, then lift the cartridge straight up.', s: { top: true, out: [2] }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.8, -0.3] },
-    { t: 'Fit the new cartridge', d: 'Lower the new cartridge into place and turn the blue lever back until it locks.', s: { top: true }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.1, -0.3] },
-    { t: 'Close the top cover', d: 'Press the cover down on both sides until it clicks. The display returns to “Ready To Print”.', s: {}, hl: ['Top cover'], c: [8, 6, 10], g: [0, 2.6, 0] }],
+    { t: 'Prepare the toner cartridges', d: 'Prepare new toner cartridges.', s: {}, hl: [], c: [8, 6, 10], g: [0, 2.6, 0], x: true },
+    { t: 'Open the front cover', d: 'Insert your finger into the recess on the right side of the machine and pull the front cover open lever (1) to open the front cover (2) forward.', s: { top: true }, hl: ['Top cover'], c: [7, 8.5, 9], g: [0, 3.4, 0] },
+    { t: 'Open the output tray', d: 'Press the open button (3) and open the output tray (4). Caution: the fuser unit is extremely hot — do not touch it.', s: { top: true }, hl: ['Top cover'], c: [7, 8.5, 9], g: [0, 3.4, 0] },
+    { t: 'Identify the empty cartridge', d: 'Identify an empty toner cartridge by its label color. From front to back: Yellow, Magenta, Cyan, Black.', s: { top: true }, hl: ['Toner Y', 'Toner M', 'Toner C', 'Toner K'], c: [8, 9, 9], g: [0, 4.2, 0] },
+    { t: 'Unlock the toner cartridge', d: 'Turn the toner cartridge lock lever (blue) of the toner cartridge toward you until its top aligns on the ▶ mark to detach the toner cartridge from the image drum.', s: { top: true }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.8, -0.3] },
+    { t: 'Remove the toner cartridge', d: 'Lift the toner cartridge from the right side, and remove it from the machine. Never throw used toner cartridges into a fire — they may explode and the toner inside may fly off and cause burns.', s: { top: true, out: [2] }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.8, -0.3] },
+    { t: 'Prepare the new cartridge', d: 'Unpack a new toner cartridge and shake it several times vertically and horizontally.', s: { top: true, out: [2] }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.8, -0.3] },
+    { t: 'Remove the tape', d: 'Remove the tape from the toner cartridge.', s: { top: true, out: [2] }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.8, -0.3] },
+    { t: 'Insert the new cartridge', d: 'Insert the new toner cartridge by aligning its left side indentation with the protrusion on the image drum so the color labels align, then insert the right side gently into place. Make sure to take off the tape before setting.', s: { top: true }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.1, -0.3] },
+    { t: 'Lock the toner cartridge', d: 'While pressing the toner cartridge, turn the lock lever (blue) backward until it aligns on the ▶ mark, and lock the toner cartridge to the image drum. You will hear a click when it is locked in place.', s: { top: true }, hl: ['Toner C'], c: [6.5, 7.5, 7], g: [0, 3.1, -0.3] },
+    { t: 'Close the output tray', d: 'Close the output tray by pushing the center of the output tray firmly.', s: { top: true }, hl: ['Top cover'], c: [7, 8.5, 9], g: [0, 3.4, 0] },
+    { t: 'Close the front cover', d: 'Close the front cover. The front cover cannot be closed if the output tray is not closed securely.', s: {}, hl: ['Top cover'], c: [8, 6, 10], g: [0, 2.6, 0] },
+    { t: 'Done', d: 'Please recycle toner cartridges. If you have to dispose of used toner cartridges, put them into polyethylene bags or other container, following your local regulations.', s: {}, hl: [], c: [8, 6, 10], g: [0, 2.6, 0] }],
   paper: [
-    { t: 'Pull out Tray 1', d: 'Pull the cassette straight out until it stops.', s: { open: [0] }, hl: ['Tray 1'], c: [6, 4, 12], g: [0, 0.8, 2.5] },
-    { t: 'Set the paper guides', d: 'Squeeze the blue guides and slide them to the paper size marked in the tray.', s: { open: [0] }, hl: ['Paper guides'], c: [2.5, 6.5, 9], g: [0, 0.3, 3.5] },
-    { t: 'Load the paper', d: 'Fan the stack, then load it print-side down. Do not fill above the ▼ mark.', s: { open: [0] }, hl: ['Paper stack'], c: [2.5, 6.5, 9], g: [0, 0.3, 3.5] },
-    { t: 'Close the tray', d: 'Push the cassette back in until it is fully seated.', s: {}, hl: ['Tray 1'], c: [6, 4, 12], g: [0, 1, 1.5] }],
+    { t: 'Prepare the paper', d: "For details on available paper, see the printer's supported paper list.", s: {}, hl: [], c: [8, 6, 10], g: [0, 2.6, 0], x: true },
+    { t: 'Pull out the paper cassette', d: 'Pull out the paper cassette.', s: { open: [0] }, hl: ['Tray 1'], c: [6, 4, 12], g: [0, 0.8, 2.5] },
+    { t: 'Set the paper size dial', d: 'Set the paper size dial to match the loading paper size. Set the dial to [A4] when loading A4 paper in a landscape orientation. If the size cannot be found on the dial, set "Other".', s: { open: [0] }, hl: ['Tray 1'], c: [6, 4, 12], g: [0, 0.8, 2.5] },
+    { t: 'Slide the paper guide and stopper', d: 'Slide the paper guide and paper stopper to the size of paper to be loaded. Make sure to match the size of paper and that on the paper size dial, or a paper size error occurs.', s: { open: [0] }, hl: ['Paper guides'], c: [2.5, 6.5, 9], g: [0, 0.3, 3.5] },
+    { t: 'Fan the paper', d: 'Fan a stack of paper well, and then align the edges of the paper.', s: { open: [0] }, hl: ['Paper stack'], c: [2.5, 6.5, 9], g: [0, 0.3, 3.5] },
+    { t: 'Load the paper', d: 'Load paper with the print side face down. Do not load paper above the ▼ mark on the paper guide.', s: { open: [0] }, hl: ['Paper stack'], c: [2.5, 6.5, 9], g: [0, 0.3, 3.5] },
+    { t: 'Secure the paper', d: 'Secure the loaded paper with the paper guide.', s: { open: [0] }, hl: ['Paper guides'], c: [2.5, 6.5, 9], g: [0, 0.3, 3.5] },
+    { t: 'Check the paper size', d: 'Check if the size of loaded paper matches the setting of the paper size dial.', s: { open: [0] }, hl: ['Tray 1'], c: [6, 4, 12], g: [0, 0.8, 2.5] },
+    { t: 'Return the paper cassette', d: 'Return the paper cassette to the printer.', s: {}, hl: ['Tray 1'], c: [6, 4, 12], g: [0, 1, 1.5] },
+    { t: 'Done', d: 'If paper that cannot be selected from the sizes on the paper size dial is loaded, set paper size to [Custom] on the operator panel and enter the width and length of paper.', s: {}, hl: [], c: [8, 6, 10], g: [0, 2.6, 0] }],
   belt: [
     { t: 'Prepare the belt unit', d: 'Prepare a replacement belt unit.', s: {}, hl: [], c: [8, 6, 10], g: [0, 2.6, 0], x: true },
     { t: 'Open the front cover', d: 'Insert your finger into the recess on the right side of the machine and pull the front cover open lever (1) to open the front cover (2) forward.', s: { top: true }, hl: ['Top cover'], c: [7, 8.5, 9], g: [0, 3.4, 0] },

@@ -379,6 +379,7 @@ const AT_OUTPUT_TRAY = camFor([0, 0.3, 0.05], 1.3);
 const AT_DRUMS = camFor([0, 0.26, 0.02], 1.3);
 const AT_BELT = camFor([0, 0.08, 0.02], 1.0);
 const AT_FUSER = camFor([0, 0.21, -0.21], 1.0);
+const AT_TRAY1 = camFor([-0.05, 0.05, 0.15], 0.9);
 
 const drums = ["imageDrumK", "imageDrumY", "imageDrumM", "imageDrumC"];
 
@@ -598,4 +599,357 @@ const fuserUnitProcedure: ProcedureDef = {
   ],
 };
 
-export const PROCEDURES: ProcedureDef[] = [beltUnitProcedure, fuserUnitProcedure];
+/** "Loading Paper" — manual p.38-40, steps verbatim (lightly trimmed). */
+const loadingPaperProcedure: ProcedureDef = {
+  id: "loading-paper",
+  title: "Loading Paper",
+  breadcrumb: "2. Setup › Loading Paper",
+  manualRef: "p.38-40",
+  steps: [
+    {
+      id: 0,
+      title: "Prepare the paper",
+      instruction: "For details on available paper, see \"Supported Paper\".",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+    {
+      id: 1,
+      title: "Pull out the paper cassette",
+      instruction: "Pull out the paper cassette (1).",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+      manualImage: "/manual/paper-1-pull-cassette.png",
+    },
+    {
+      id: 2,
+      title: "Set the paper size dial",
+      instruction:
+        "Set the paper size dial (2) to match the loading paper size. Set the dial to [A4] when loading the A4 size paper with a landscape orientation.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+      tip: "If the size of paper cannot be found in items of the dial, set \"Other\".",
+      manualImage: "/manual/paper-2-size-dial.png",
+    },
+    {
+      id: 3,
+      title: "Slide the paper guide and stopper",
+      instruction: "Slide the paper guide (3) and paper stopper (4) to the size of paper to be loaded.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+      caution: "Make sure to match the size of paper and that on the paper size dial. Otherwise, paper size error occurs and printing cannot be done.",
+      manualImage: "/manual/paper-3-slide-guides.png",
+    },
+    {
+      id: 4,
+      title: "Fan the paper",
+      instruction: "Fan a stack of paper well, and then align the edges of the paper.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+      manualImage: "/manual/paper-4-fan-paper.png",
+    },
+    {
+      id: 5,
+      title: "Load the paper",
+      instruction: "Load paper with the print side face down.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+      caution: "Do not load paper above the ▽ mark (5) on the paper guide.",
+      manualImage: "/manual/paper-5-max-mark.png",
+    },
+    {
+      id: 6,
+      title: "Secure the paper",
+      instruction: "Secure the loaded paper with the paper guide.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+    },
+    {
+      id: 7,
+      title: "Check the paper size",
+      instruction: "Check if a size of loaded paper matches the setting of paper size dial.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: ["tray1"],
+      caution: "If the size of paper and that on the paper size dial do not match, paper size error occurs and printing cannot be done.",
+    },
+    {
+      id: 8,
+      title: "Return the paper cassette",
+      instruction: "Return the paper cassette to the printer.",
+      activeParts: ["tray1"],
+      ...AT_TRAY1,
+      openParts: [],
+      manualImage: "/manual/paper-6-return-cassette.png",
+    },
+    {
+      id: 9,
+      title: "Done",
+      instruction:
+        "If paper that cannot be selected from the sizes on the paper size dial (the dial setting: [Other]) is loaded, set paper size to [Custom] on the operator panel and enter the width and length of paper.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+  ],
+};
+
+/** "Replacing the Toner Cartridge" (K, black only) — manual p.168-171, steps verbatim (lightly trimmed). */
+const tonerCartridgeKProcedure: ProcedureDef = {
+  id: "toner-cartridge-k",
+  title: "Replacing the Toner Cartridge (K, Black Only)",
+  breadcrumb: "7. Maintenance › Replacing the Toner Cartridge",
+  manualRef: "p.168-171",
+  steps: [
+    {
+      id: 0,
+      title: "Prepare the toner cartridge",
+      instruction: "Prepare a new [K] toner cartridge.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+    {
+      id: 1,
+      title: "Open the front cover",
+      instruction:
+        "Insert your finger into the recess on the right side of the machine and pull the front cover open lever (1) to open the front cover (2) forward.",
+      activeParts: ["frontCoverLever", "frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: ["frontCover"],
+      manualImage: "/manual/toner-k-1-open-cover.png",
+    },
+    {
+      id: 2,
+      title: "Unlock the toner cartridge",
+      instruction:
+        "Turn the toner cartridge lock lever (blue) (3) of the toner cartridge toward you until its top aligns on the ▶ mark to detach the toner cartridge from the image drum.",
+      activeParts: ["imageDrumK"],
+      ...AT_DRUMS,
+      openParts: ["frontCover"],
+      manualImage: "/manual/toner-k-2-unlock.png",
+    },
+    {
+      id: 3,
+      title: "Remove the toner cartridge",
+      instruction: "Lift the toner cartridge (4) from the right side, and remove it from the machine.",
+      activeParts: ["imageDrumK"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "imageDrumK"],
+      caution: "Never throw used toner cartridges into a fire. They may explode, and the toner inside may fly off and cause burns.",
+      manualImage: "/manual/toner-k-3-remove.png",
+    },
+    {
+      id: 4,
+      title: "Prepare the new cartridge",
+      instruction: "Unpack a new toner cartridge, and shake the cartridge several times vertically and horizontally.",
+      activeParts: ["imageDrumK"],
+      ...AT_DRUMS,
+      openParts: ["frontCover"],
+      tip: "When toner powder drops to the paper feeding area inside the machine, wipe it off with a wet cloth that has been well wrung.",
+      manualImage: "/manual/toner-k-4-shake.png",
+    },
+    {
+      id: 5,
+      title: "Remove the tape",
+      instruction: "Remove the tape (5) from the toner cartridge.",
+      activeParts: ["imageDrumK"],
+      ...AT_DRUMS,
+      openParts: ["frontCover"],
+      manualImage: "/manual/toner-k-5-remove-tape.png",
+    },
+    {
+      id: 6,
+      title: "Insert the new cartridge",
+      instruction:
+        "Insert a new toner cartridge (6) by aligning its left side indentation (7) with the protrusion (8) on the image drum so the toner cartridge and image drum [K] color label align. Then insert the right side gently into place.",
+      activeParts: ["imageDrumK"],
+      ...AT_DRUMS,
+      openParts: ["frontCover"],
+      tip: "Make sure to take off the tape from the toner cartridge before setting. Peel off the tape before setting the new cartridge.",
+      manualImage: "/manual/toner-k-6-insert.png",
+    },
+    {
+      id: 7,
+      title: "Lock the toner cartridge",
+      instruction:
+        "While pressing the toner cartridge, turn the toner cartridge lock lever (blue) (3) backward until its top aligns on the ▶ mark, and lock the toner cartridge to the image drum.",
+      activeParts: ["imageDrumK"],
+      ...AT_DRUMS,
+      openParts: ["frontCover"],
+      tip: "You will hear a click when it is locked in place.",
+      caution: "Closing the cover without turning the toner cartridge lock lever (blue) may cause a malfunction. Make sure to turn the cartridge lock lever until it lines up with the ▶ in the far end.",
+      manualImage: "/manual/toner-k-7-lock.png",
+    },
+    {
+      id: 8,
+      title: "Close the front cover",
+      instruction: "Close the front cover (2).",
+      activeParts: ["frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: [],
+      tip: "The front cover cannot be closed if the output tray is not closed securely.",
+      manualImage: "/manual/toner-k-8-close-cover.png",
+    },
+    {
+      id: 9,
+      title: "Done",
+      instruction:
+        "Please recycle toner cartridges. If you have to dispose of used toner cartridges, put them into polyethylene bags or other container, and be sure to follow the regulations or instructions of your local government.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+  ],
+};
+
+/** "Replacing the Toner Cartridge" (C, M, Y) — manual p.172-174, steps verbatim (lightly trimmed). */
+const tonerCartridgeCMYProcedure: ProcedureDef = {
+  id: "toner-cartridge-cmy",
+  title: "Replacing the Toner Cartridge (C, M, Y)",
+  breadcrumb: "7. Maintenance › Replacing the Toner Cartridge",
+  manualRef: "p.172-174",
+  steps: [
+    {
+      id: 0,
+      title: "Prepare the toner cartridges",
+      instruction: "Prepare new toner cartridges.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+    {
+      id: 1,
+      title: "Open the front cover",
+      instruction:
+        "Insert your finger into the recess on the right side of the machine and pull the front cover open lever (1) to open the front cover (2) forward.",
+      activeParts: ["frontCoverLever", "frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: ["frontCover"],
+      manualImage: "/manual/toner-cmy-1-open-cover.png",
+    },
+    {
+      id: 2,
+      title: "Open the output tray",
+      instruction: "Press the open button (3) and open the output tray (4).",
+      activeParts: ["openButton", "outputTray"],
+      ...AT_OUTPUT_TRAY,
+      openParts: ["frontCover", "outputTray"],
+      caution: BURN_CAUTION,
+      manualImage: "/manual/toner-cmy-2-open-tray.png",
+    },
+    {
+      id: 3,
+      title: "Identify the empty cartridge",
+      instruction: "Identify an empty toner cartridge by its label color.",
+      activeParts: drums,
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/toner-cmy-3-identify.png",
+    },
+    {
+      id: 4,
+      title: "Unlock the toner cartridge",
+      instruction:
+        "Turn the toner cartridge lock lever (blue) (5) of the toner cartridge toward you until its top aligns on the ▶ mark to detach the toner cartridge from the image drum.",
+      activeParts: ["imageDrumC"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/toner-cmy-4-unlock.png",
+    },
+    {
+      id: 5,
+      title: "Remove the toner cartridge",
+      instruction: "Lift the toner cartridge (6) from the right side, and remove it from the machine.",
+      activeParts: ["imageDrumC"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray", "imageDrumC"],
+      caution: "Never throw used toner cartridges into a fire. They may explode, and the toner inside may fly off and cause burns.",
+      manualImage: "/manual/toner-cmy-5-remove.png",
+    },
+    {
+      id: 6,
+      title: "Prepare the new cartridge",
+      instruction: "Unpack a new toner cartridge and shake it several times vertically and horizontally.",
+      activeParts: ["imageDrumC"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/toner-cmy-6-shake.png",
+    },
+    {
+      id: 7,
+      title: "Remove the tape",
+      instruction: "Remove the tape (7) from the toner cartridge.",
+      activeParts: ["imageDrumC"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      manualImage: "/manual/toner-cmy-7-remove-tape.png",
+    },
+    {
+      id: 8,
+      title: "Insert the new cartridge",
+      instruction:
+        "Insert the left indentation (8) of the toner cartridge to the protrusion (9) of the image drum so that the labels of color attached to the new toner cartridge and image drum come to the same side, and set the right side firmly.",
+      activeParts: ["imageDrumC"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      tip: "Make sure to take off the tape from the toner cartridge before setting. Peel off the tape before setting the new cartridge.",
+      manualImage: "/manual/toner-cmy-8-insert.png",
+    },
+    {
+      id: 9,
+      title: "Lock the toner cartridge",
+      instruction:
+        "While pressing the toner cartridge, turn the toner cartridge lock lever (blue) (5) backward until its top aligns on the ▶ mark, and lock the toner cartridge to the image drum.",
+      activeParts: ["imageDrumC"],
+      ...AT_DRUMS,
+      openParts: ["frontCover", "outputTray"],
+      tip: "You will hear a click when it is locked in place.",
+      caution: "Closing the cover without turning the toner cartridge lock lever (blue) may cause a malfunction. Make sure to turn the cartridge lock lever until it lines up with the ▶ in the far end.",
+      manualImage: "/manual/toner-cmy-9-lock.png",
+    },
+    {
+      id: 10,
+      title: "Close the output tray",
+      instruction: "Close the output tray (4) by pushing the center of the output tray firmly.",
+      activeParts: ["outputTray"],
+      ...AT_OUTPUT_TRAY,
+      openParts: ["frontCover"],
+      manualImage: "/manual/toner-cmy-10-close-tray.png",
+    },
+    {
+      id: 11,
+      title: "Close the front cover",
+      instruction: "Close the front cover (2).",
+      activeParts: ["frontCover"],
+      ...AT_FRONT_COVER,
+      openParts: [],
+      tip: "The front cover cannot be closed if the output tray is not closed securely.",
+      manualImage: "/manual/toner-cmy-11-close-cover.png",
+    },
+    {
+      id: 12,
+      title: "Done",
+      instruction:
+        "Please recycle toner cartridges. If you have to dispose of used toner cartridges, put them into polyethylene bags or other container, and be sure to follow the regulations or instructions of your local government.",
+      activeParts: [],
+      ...OVERVIEW,
+      openParts: [],
+    },
+  ],
+};
+
+export const PROCEDURES: ProcedureDef[] = [
+  loadingPaperProcedure,
+  tonerCartridgeKProcedure,
+  tonerCartridgeCMYProcedure,
+  beltUnitProcedure,
+  fuserUnitProcedure,
+];
